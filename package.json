@@ -1,0 +1,124 @@
+{
+  "name": "vs-code-remainder",
+  "displayName": "VS Code Remainder",
+  "description": "Set notifications in vs code!",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.101.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "vs-code-remainder.addReminder",
+        "title": "Add Reminder"
+      },
+      {
+        "command": "vscode-remainder.editRemainder",
+        "title": "✏️"
+      },
+      {
+        "command": "vscode-remainder.markAsDone",
+        "title": "✅"
+      },
+      {
+        "command": "vscode-remainder.deleteReminder",
+        "title": "❌"
+      },
+      {
+        "command": "remainderView.focus",
+        "title": "Focus on Remainder View"
+      },
+      {
+        "command": "vscode-remainder.unDone",
+        "title": "🔙"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id" : "remainder",
+          "title": "Remainders",
+          "icon": "media/triks2.svg"
+        }
+      ]
+    },
+    "views": {
+      "remainder" : [
+        {
+          "id": "remainderview",
+          "name": "Active Remainders"
+        }
+      ],
+      "explorer": [
+        {
+          "id" : "remainderView",
+          "name" : "Remainders"
+        }
+      ]
+    },
+    "menus": {
+        "view/item/context" : [
+        {
+          "when": "view == remainderview && viewItem == activeRemainder",
+          "command": "vscode-remainder.markAsDone",
+          "group" : "inline"
+        },
+        {
+          "when": "view == remainderview && viewItem == activeRemainder",
+          "command": "vscode-remainder.editRemainder",
+          "group" : "inline"
+        },
+        {
+         "when": "view == remainderview && (viewItem == activeRemainder || viewItem == missedRemainder || viewItem == finishedRemainder)",
+         "command": "vscode-remainder.deleteReminder",
+         "group" : "inline"
+        },
+        {
+          "when": "view == remainderview && viewItem == finishedRemainder",
+          "command": "vscode-remainder.unDone",
+          "group" : "inline"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "pnpm run package",
+    "compile": "pnpm run check-types && pnpm run lint && node esbuild.js",
+    "watch": "npm-run-all -p watch:*",
+    "watch:esbuild": "node esbuild.js --watch",
+    "watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
+    "package": "pnpm run check-types && pnpm run lint && node esbuild.js --production",
+    "compile-tests": "tsc -p . --outDir out",
+    "watch-tests": "tsc -p . -w --outDir out",
+    "pretest": "pnpm run compile-tests && pnpm run compile && pnpm run lint",
+    "check-types": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "vscode-test",
+    "build": "tsc"
+  },
+  "devDependencies": {
+    "@types/luxon": "^3.6.2",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "20.x",
+    "@types/vscode": "^1.101.0",
+    "@typescript-eslint/eslint-plugin": "^8.25.0",
+    "@typescript-eslint/parser": "^8.25.0",
+    "@vscode/test-cli": "^0.0.10",
+    "@vscode/test-electron": "^2.4.1",
+    "esbuild": "^0.25.0",
+    "eslint": "^9.21.0",
+    "npm-run-all": "^4.1.5",
+    "typescript": "^5.7.3"
+  },
+  "dependencies": {
+    "luxon": "^3.6.1"
+  },
+  "files" : [
+    "media"
+  ]
+}
