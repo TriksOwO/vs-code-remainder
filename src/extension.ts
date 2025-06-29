@@ -2,6 +2,11 @@ import * as vscode from 'vscode';
 import {DateTime, Duration, Interval} from "luxon";
 import { ReminderProvider } from './RemainderProvider';
 import { RemainderItem } from './RemainderItem';
+import path, { join } from "path";
+
+const sound = require("sound-play");
+const soundPath = join(__dirname, "..", "media", "ping.wav");
+
 
 interface Remainder {
 	title: string;
@@ -70,6 +75,10 @@ export function activate(context: vscode.ExtensionContext) {
 				}else if(choice.value === "title"){
 					const title = await vscode.window.showInputBox({prompt: "Please enter the title of the reminder"});
 					if(!title){return;}
+					if(title.length > 30){
+						vscode.window.showErrorMessage("❌ Title is too long. Please enter a title with less than 30 characters.");
+						return;
+					}
 					r.title = title;
 				}else if(choice.value === "description"){
 					const dec = await vscode.window.showInputBox({prompt: "Type in remainder description(optional)"});
@@ -195,7 +204,8 @@ export function activate(context: vscode.ExtensionContext) {
 				return;
 			}
 			if(!remainder.notified){
-				const selection = await vscode.window.showWarningMessage(`⚠️ Do you really want to delete the reminder: ${item.label} ?`,{modal : true}, 'Delete', 'Cancel');
+				playSound("notification",context);
+				const selection = await vscode.window.showWarningMessage(`⚠️ Do you really want to delete the reminder: ${item.label} ?`, 'Delete', 'Cancel');
 				if(selection !== 'Delete' || !selection){return;}
 			} 
 			const index = remainders.findIndex(r => r.id === item.id);
@@ -211,6 +221,10 @@ export function activate(context: vscode.ExtensionContext) {
 	const addRemainder = vscode.commands.registerCommand('vs-code-remainder.addReminder', async () => {
 		const title = await vscode.window.showInputBox({prompt: "Please enter the title of the reminder"});
 		if(!title) {return;}
+		if(title.length > 30){
+			vscode.window.showErrorMessage("❌ Title is too long. Please enter a title with less than 30 characters.");
+			return;
+		}
 		const time = await vscode.window.showInputBox({prompt: "Please enter the time of the reminder(HH:MM D:M:Y) or relative(e.g. +1h30m) or only hour for the Closest hour (e.g. 15:00)"});
 		if(!time) {return;}
 		const dec = await vscode.window.showInputBox({prompt: "Type in remainder description(optional)"});
@@ -340,56 +354,70 @@ async function checkRemainders(context: vscode.ExtensionContext) {
 		}
 		else if(!r.notified && diff >= 0 && diff <= 6000 && (r.snoozeCount ?? 0) <= 3){
 			r.notified = true;
-			const selection = await vscode.window.showInformationMessage(`📌 Remainder: ${r.title}`,{modal : true}, "Snooze", "Dismiss");
-			if(selection === "Snooze" || !selection){
-				r.snoozeCount = (r.snoozeCount ?? 0) + 1;
-				if(r.snoozeCount <= 3){
-					const newTime = DateTime.fromISO(r.time).plus({minutes : snoozeMinutes});
-					r.time = newTime.toISO()!;
-					r.notified = false;
-				}
-			}else if(selection === "Dismiss"){
-				if(!r.repeatDays || r.repeatDays.length === 0){
-					r.done = true;
-					r.snoozeCount = 0;
-				}else{
-					const now = DateTime.now();
-					const currentTime = DateTime.fromISO(r.time);
-					const repeatDays =  r.repeatDays ?? [];
-					const todayIndex =  (now.weekday + 6) % 7;
-					const nextDayOffset = repeatDays
-						.map(day =>{
-							const diff = (day + 7 - todayIndex) % 7 || 7;
-							return now.plus({days: diff}).set({
-								hour: currentTime.hour,
-								minute: currentTime.minute,
-								second: 0,
-								millisecond: 0
-							});
-					
-						})
-						.sort((a, b) => a.toMillis() - b.toMillis())[0];
-					if(nextDayOffset){
-						r.time = nextDayOffset.toISO();
-						r.notified = false;
-						r.done = false;
-						r.snoozeCount = 0;
-					}
-				}
-			}
-			saveRemainders(context);
+			playSound("alarm",context);
+			showRemainder(r, snoozeMinutes, context);
 		}
 	}
 }
+async function showRemainder(r: Remainder, snoozeMinutes : number, context: vscode.ExtensionContext): Promise<void>{
+	r.notified = true;
+	const timeout = 60 * 250;
+	const promptPromise = vscode.window.showInformationMessage(`📌 Remainder: ${r.title}`, "Snooze", "Dismiss");
+	const timeoutPromise = new Promise<"AutoSnooze">(resolve => setTimeout(() => resolve("AutoSnooze"), timeout));
+	const selection = await Promise.race([promptPromise, timeoutPromise]);
+	if(selection === "Snooze" || selection === "AutoSnooze"){
+		r.snoozeCount = (r.snoozeCount ?? 0) + 1;
+		if(r.snoozeCount <= 3){
+			const newTime = DateTime.fromISO(r.time).plus({minutes : snoozeMinutes});
+			r.time = newTime.toISO()!;
+			r.notified = false;
+		}
+	}else if(selection === "Dismiss"){ 
+		if(!r.repeatDays || r.repeatDays.length === 0){
+			r.done = true;
+			r.snoozeCount = 0;
+		}else{
+			const now = DateTime.now();
+			const currentTime = DateTime.fromISO(r.time);
+			const repeatDays =  r.repeatDays ?? [];
+			const todayIndex =  (now.weekday + 6) % 7;
+			const nextDayOffset = repeatDays
+				.map(day =>{
+					const diff = (day + 7 - todayIndex) % 7 || 7;
+					return now.plus({days: diff}).set({
+						hour: currentTime.hour,
+						minute: currentTime.minute,
+						second: 0,
+						millisecond: 0
+					});
+					
+				})
+				.sort((a, b) => a.toMillis() - b.toMillis())[0];
+			if(nextDayOffset){
+				r.time = nextDayOffset.toISO();
+				r.notified = false;
+				r.done = false;
+				r.snoozeCount = 0;
+			}
+		}
+	}
+	saveRemainders(context);
+}
 function updateRemainderStatusBar(){
-	const now = DateTime.now();
-	const upcoming = remainders.filter(r => {
-		const time = DateTime.fromISO(r.time);
-		return time > now && time.diff(now, 'hours').hours <= 24 && !r.done;
-	}).length;
-	if(upcoming > 0){
-		remainderStatusBarItem.text = `🔔 ${upcoming}`;
-		remainderStatusBarItem.show();
+	const config = vscode.workspace.getConfiguration('remainder');
+	const enableBell = config.get<boolean>("enableBell");
+	if(enableBell){
+		const now = DateTime.now();
+		const upcoming = remainders.filter(r => {
+			const time = DateTime.fromISO(r.time);
+			return time > now && time.diff(now, 'hours').hours <= 24 && !r.done;
+		}).length;
+		if(upcoming > 0){
+			remainderStatusBarItem.text = `🔔 ${upcoming}`;
+			remainderStatusBarItem.show();
+		}else{
+			remainderStatusBarItem.hide();
+		}
 	}else{
 		remainderStatusBarItem.hide();
 	}
@@ -401,4 +429,9 @@ function loadRemainders(context: vscode.ExtensionContext): Remainder[] {
 function saveRemainders(context: vscode.ExtensionContext) {
 	context.globalState.update('remainders', remainders);
 	remainderProvider.refresh();
+}
+async function playSound(type : "alarm" | "notification",context: vscode.ExtensionContext){
+	const config = vscode.workspace.getConfiguration('remainder');
+	if(type === "notification" && !config.get<boolean>("enableSound", true)){return;}
+	sound.play(soundPath, 1);
 }

@@ -6,6 +6,10 @@
   "engines": {
     "vscode": "^1.101.0"
   },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/TriksOwO/vs-code-remainder.git"
+  },
   "categories": [
     "Other"
   ],
@@ -41,14 +45,14 @@
     "viewsContainers": {
       "activitybar": [
         {
-          "id" : "remainder",
+          "id": "remainder",
           "title": "Remainders",
           "icon": "media/triks2.svg"
         }
       ]
     },
     "views": {
-      "remainder" : [
+      "remainder": [
         {
           "id": "remainderview",
           "name": "Active Remainders"
@@ -56,34 +60,50 @@
       ],
       "explorer": [
         {
-          "id" : "remainderView",
-          "name" : "Remainders"
+          "id": "remainderView",
+          "name": "Remainders"
         }
       ]
     },
     "menus": {
-        "view/item/context" : [
+      "view/item/context": [
         {
           "when": "view == remainderview && viewItem == activeRemainder",
           "command": "vscode-remainder.markAsDone",
-          "group" : "inline"
+          "group": "inline"
         },
         {
           "when": "view == remainderview && viewItem == activeRemainder",
           "command": "vscode-remainder.editRemainder",
-          "group" : "inline"
+          "group": "inline"
         },
         {
-         "when": "view == remainderview && (viewItem == activeRemainder || viewItem == missedRemainder || viewItem == finishedRemainder)",
-         "command": "vscode-remainder.deleteReminder",
-         "group" : "inline"
+          "when": "view == remainderview && (viewItem == activeRemainder || viewItem == missedRemainder || viewItem == finishedRemainder)",
+          "command": "vscode-remainder.deleteReminder",
+          "group": "inline"
         },
         {
           "when": "view == remainderview && viewItem == finishedRemainder",
           "command": "vscode-remainder.unDone",
-          "group" : "inline"
+          "group": "inline"
         }
       ]
+    },
+    "configuration": {
+      "type": "object",
+      "title": "Remainder Extension Configuration",
+      "properties": {
+        "remainder.enableSound": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable sound for notivications, does not apply for alarm"
+        },
+        "remainder.enableBell": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable little bell icon in status bar"
+        }
+      }
     }
   },
   "scripts": {
@@ -116,9 +136,18 @@
     "typescript": "^5.7.3"
   },
   "dependencies": {
-    "luxon": "^3.6.1"
+    "luxon": "^3.6.1",
+    "sound-play": "^1.1.0",
+    "wav-decoder": "^1.3.0",
+    "wav-encoder": "^1.3.0"
   },
-  "files" : [
+  "files": [
     "media"
+  ],
+  "keywords": [
+    "productivity",
+    "time management",
+    "focus",
+    "remainder"
   ]
 }

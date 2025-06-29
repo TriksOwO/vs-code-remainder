@@ -31,7 +31,7 @@ Each remainder has its own **Unique ID** so remainders with same name can be cre
 ⚠️ Note: this tooltip **ONLY** uses 24 hour format. And only supports **English** language.
 
 ## 📷 Preview 
-(add later)
+![Remainder prezentation](media/prezentacja.png)
 
 ---
 
@@ -70,4 +70,4 @@ All reminders are saved locally in your VSCode global state — **no internet co
 
 ## 📄 License
 
-MIT © 2025 Triks
+MIT © 2025 TriksOwO
