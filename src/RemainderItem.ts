@@ -2,9 +2,10 @@ import * as vscode from 'vscode';
 
 export class RemainderItem extends vscode.TreeItem {
     public readonly pureLabel: string;
+    public readonly realId: string;
     constructor(
         public readonly label: string,
-        public readonly id: string,
+        realId: string,
         public readonly pureLabelIn: string,
         public readonly description: string = '',
         public readonly time: string,
@@ -15,11 +16,17 @@ export class RemainderItem extends vscode.TreeItem {
         public readonly repeatDays: number[] = [],
     ){
        super(label, isGroup ? vscode.TreeItemCollapsibleState.Collapsed : vscode.TreeItemCollapsibleState.None);
+       this.realId = realId;
+       this.id = this.generateTreeItemId(realId, contextValue);
        this.description = time;
        this.tooltip = this.generateToolTip(description, repeatDays);
        this.contextValue = contextValue;
        this.pureLabel = pureLabelIn;
 
+    }
+    private generateTreeItemId(realId: string, contextValue? : string): string {
+        const prefix = contextValue ?? 'remainder';
+        return `${prefix}-${realId}`;
     }
     private generateToolTip(description: string, repeatDays: number[]): string {
         if(!repeatDays || repeatDays.length === 0) {return description;}

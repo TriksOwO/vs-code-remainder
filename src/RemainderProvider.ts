@@ -26,9 +26,9 @@ export class ReminderProvider implements vscode.TreeDataProvider<RemainderItem>{
         const now = DateTime.now();
         if(!element){
             return Promise.resolve([
-                new RemainderItem('ACTIVE', '','', '','', true),
-                new RemainderItem('MISSED', '','', '','', true),
-                new RemainderItem('FINISHED', '','', '','', true)
+                new RemainderItem('ACTIVE', 'group-active','group-active', '','', true),
+                new RemainderItem('MISSED', 'group-missed','group-missed', '','', true),
+                new RemainderItem('FINISHED', 'group-finished','group-finished', '','', true)
             ]);
         }
         if(element.label === 'ACTIVE'){

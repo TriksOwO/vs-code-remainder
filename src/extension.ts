@@ -53,7 +53,7 @@ export function activate(context: vscode.ExtensionContext) {
 	);
 	context.subscriptions.push(
 		vscode.commands.registerCommand('vscode-remainder.editRemainder',async (item: RemainderItem) =>{
-			const index = remainders.findIndex(r => r.id === item.id);
+			const index = remainders.findIndex(r => r.id === item.realId);
 			if (index !== -1) {
 				const r = remainders[index];
 				const choises = [
@@ -135,7 +135,7 @@ export function activate(context: vscode.ExtensionContext) {
 	);
 	context.subscriptions.push(
 		vscode.commands.registerCommand('vscode-remainder.markAsDone', (item: RemainderItem) =>{
-			const index = remainders.findIndex(r => r.id === item.id);
+			const index = remainders.findIndex(r => r.id === item.realId);
 			if(index !== -1){
 				const r = remainders[index];
 				if(r.repeatDays && r.repeatDays.length > 0){
@@ -179,7 +179,7 @@ export function activate(context: vscode.ExtensionContext) {
 	);
 	context.subscriptions.push(
 		vscode.commands.registerCommand('vscode-remainder.unDone', (item: RemainderItem) =>{
-			const index = remainders.findIndex(r => r.id === item.id);
+			const index = remainders.findIndex(r => r.id === item.realId);
 			if(index !== -1){
 				const rem = remainders[index];
 				const now = DateTime.now();
@@ -210,7 +210,7 @@ export function activate(context: vscode.ExtensionContext) {
 				const selection = await vscode.window.showWarningMessage(`⚠️ Do you really want to delete the reminder: ${item.label} ?`, 'Delete', 'Cancel');
 				if(selection !== 'Delete' || !selection){return;}
 			} 
-			const index = remainders.findIndex(r => r.id === item.id);
+			const index = remainders.findIndex(r => r.id === item.realId);
 			if (index !== -1){
 				remainders.splice(index, 1);
 				saveRemainders(context);

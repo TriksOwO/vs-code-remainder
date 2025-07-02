@@ -2,7 +2,8 @@
   "name": "vs-code-remainder",
   "displayName": "VS Code Remainder",
   "description": "Set notifications in vs code!",
-  "version": "0.0.5",
+  "version": "0.0.6",
+  "icon": "media/triks2.png",
   "engines": {
     "vscode": "^1.101.0"
   },

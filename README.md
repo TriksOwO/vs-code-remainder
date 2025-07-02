@@ -30,6 +30,8 @@ Each remainder has its own **Unique ID** so remainders with same name can be cre
 
 ⚠️ Note: this tooltip **ONLY** uses 24 hour format. And only supports **English** language.
 
+---
+
 ## 📷 Preview 
 ![Remainder prezentation](media/prezentacja.png)
 
