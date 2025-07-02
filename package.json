@@ -2,7 +2,7 @@
   "name": "vs-code-remainder",
   "displayName": "VS Code Remainder",
   "description": "Set notifications in vs code!",
-  "version": "0.0.1",
+  "version": "0.0.5",
   "engines": {
     "vscode": "^1.101.0"
   },
@@ -13,7 +13,7 @@
   "categories": [
     "Other"
   ],
-  "activationEvents": [],
+  "activationEvents": ["onStartupFinished"],
   "main": "./dist/extension.js",
   "contributes": {
     "commands": [
@@ -125,6 +125,7 @@
     "@types/luxon": "^3.6.2",
     "@types/mocha": "^10.0.10",
     "@types/node": "20.x",
+    "@types/uuid": "^10.0.0",
     "@types/vscode": "^1.101.0",
     "@typescript-eslint/eslint-plugin": "^8.25.0",
     "@typescript-eslint/parser": "^8.25.0",
@@ -138,11 +139,13 @@
   "dependencies": {
     "luxon": "^3.6.1",
     "sound-play": "^1.1.0",
+    "uuid": "^11.1.0",
     "wav-decoder": "^1.3.0",
     "wav-encoder": "^1.3.0"
   },
   "files": [
-    "media"
+    "media",
+    "dist"
   ],
   "keywords": [
     "productivity",

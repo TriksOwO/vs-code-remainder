@@ -3,6 +3,7 @@ import {DateTime, Duration, Interval} from "luxon";
 import { ReminderProvider } from './RemainderProvider';
 import { RemainderItem } from './RemainderItem';
 import path, { join } from "path";
+import {v4 as uuidv4} from 'uuid';
 
 const sound = require("sound-play");
 const soundPath = join(__dirname, "..", "media", "ping.wav");
@@ -35,7 +36,8 @@ const snoozeMinutes = 5;
 let remainderProvider: ReminderProvider;
 let remainderStatusBarItem: vscode.StatusBarItem;
 function generateID(){
-	return Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+	const id = uuidv4();
+	return id;
 }
 export function activate(context: vscode.ExtensionContext) {
 	remainderStatusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
