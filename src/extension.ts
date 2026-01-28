@@ -7,6 +7,7 @@ import {v4 as uuidv4} from 'uuid';
 
 const sound = require("sound-play");
 const soundPath = join(__dirname, "..", "media", "ping.wav");
+const alarmPath = join(__dirname, "..", "media", "alarm.wav");
 
 
 interface Remainder {
@@ -435,5 +436,9 @@ function saveRemainders(context: vscode.ExtensionContext) {
 async function playSound(type : "alarm" | "notification",context: vscode.ExtensionContext){
 	const config = vscode.workspace.getConfiguration('remainder');
 	if(type === "notification" && !config.get<boolean>("enableSound", true)){return;}
-	sound.play(soundPath, 1);
+	if(type === 'notification'){
+		sound.play(soundPath, 1);
+	}else{
+		sound.play(alarmPath, 1);
+	}
 }
